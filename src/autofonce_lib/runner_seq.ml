@@ -75,7 +75,10 @@ and exec_check ter check =
       List.iter (exec_action_or_check ter) check.check_run_if_pass
   | failures ->
       let failures = String.concat " " failures in
-      if retcode = 99 then
+      if check.check_kind = "IF" then
+        (* condition of a shell if: false, run the "else" branch *)
+        List.iter (exec_action_or_check ter) check.check_run_if_fail
+      else if retcode = 99 then
         let check = cer.checker_check in
         failed_check ~check cer failures
       else

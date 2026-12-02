@@ -272,6 +272,16 @@ let print_actions o t b actions =
             (if copy then "COPY" else "LINK")
             ( String.concat "], ["
                 ( List.map PARSER.m4_escape files ))
+    | AT_CHECK check when check.check_kind = "IF" ->
+        (* a shell if: print it back as it was (as an AT_CHECK, a false
+           condition would fail the test with autotest) *)
+        Printf.bprintf b "if %sthen\n" check.check_command ;
+        print_actions b check.check_run_if_pass ;
+        if check.check_run_if_fail <> [] then begin
+          Buffer.add_string b "else\n" ;
+          print_actions b check.check_run_if_fail
+        end ;
+        Buffer.add_string b "fi\n"
     | AT_CHECK check ->
         Printf.bprintf b "\n%s\n" ( string_of_check check )
     | AF_COMMENT comment ->
