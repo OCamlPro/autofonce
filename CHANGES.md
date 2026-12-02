@@ -28,6 +28,8 @@
   selects a branch now (it never fails the test, whatever its exit
   code), the `if`, `else` and `fi` lines may end with a shell comment,
   and `autofonce promote` prints the `if` back instead of an `AT_CHECK`
+* Fix shell lines of tests cut at the first `#` (as `tr -d '#'`): m4
+  copies comments to its output, so the whole line is now run
 
 ## 1.0
 

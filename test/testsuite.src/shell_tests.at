@@ -62,3 +62,14 @@ fi # comment
 AT_CHECK([test -f then-ran])
 AT_CLEANUP
 
+
+# A "#" in a shell line does not start a m4 comment: m4 copies its
+# comments to the output.
+
+AT_SETUP([shell line with a quoted #])
+echo 'a#b' > file
+printf '%s\n' 'c#d' | tr -d '#' > file2
+AT_CHECK([cat file file2], [0], [a#b
+cd
+])
+AT_CLEANUP
