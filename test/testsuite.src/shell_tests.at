@@ -1,0 +1,75 @@
+#######################################
+#
+#             Shell lines
+#
+#######################################
+
+# Shell lines between macros are run as checks. A shell "if ...;
+# then" line with "else" and "fi" lines selects which macros are run.
+
+AT_SETUP([shell if true])
+if true; then
+AT_CHECK([printf "then"], [0], [then])
+else
+AT_FAIL_IF([true]) # don't come here
+fi
+AT_CLEANUP
+
+
+AT_SETUP([shell if false])
+if false; then
+AT_FAIL_IF([true]) # don't come here
+else
+AT_CHECK([printf "else"], [0], [else])
+fi
+AT_CLEANUP
+
+
+AT_SETUP([shell if condition])
+AT_DATA([file],[content
+])
+if test -f file; then
+AT_CHECK([touch then-ran])
+else
+AT_CHECK([touch else-ran])
+fi
+AT_CHECK([test -f then-ran && test ! -f else-ran])
+AT_CLEANUP
+
+
+AT_SETUP([shell if true without else])
+if true; then
+AT_CHECK([touch then-ran])
+fi
+AT_CHECK([test -f then-ran])
+AT_CLEANUP
+
+
+AT_SETUP([shell if false without else])
+if false; then
+AT_FAIL_IF([true]) # don't come here
+fi
+AT_CHECK([true])
+AT_CLEANUP
+
+
+AT_SETUP([shell if with comments])
+if true; then # comment
+AT_CHECK([touch then-ran])
+else # comment
+AT_FAIL_IF([true]) # don't come here
+fi # comment
+AT_CHECK([test -f then-ran])
+AT_CLEANUP
+
+
+# A "#" in a shell line does not start a m4 comment: m4 copies its
+# comments to the output.
+
+AT_SETUP([shell line with a quoted #])
+echo 'a#b' > file
+printf '%s\n' 'c#d' | tr -d '#' > file2
+AT_CHECK([cat file file2], [0], [a#b
+cd
+])
+AT_CLEANUP

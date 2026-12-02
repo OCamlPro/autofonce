@@ -125,10 +125,11 @@ rule shell = parse
   | _
       { Printf.kprintf failwith "Unexpected char %S" (Lexing.lexeme lexbuf) }
 
+(* The rest of a shell line. A '#' does not end it: m4 copies its
+   comments to the output, so the shell sees them (and the '#' may be
+   quoted, as in [tr -d '#']). *)
 and end_of_line = parse
-  | [ ^ '\n' '#' ]* as line { line }
-  | '\n' { Lexing.new_line lexbuf; "" }
-  | '#' [ ^ '\n' ]* { "" }
+  | [ ^ '\n' ]* as line { line }
   | eof { "" }
 
 and comment = parse
