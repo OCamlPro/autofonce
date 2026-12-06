@@ -32,6 +32,30 @@ let int_of_string macro n =
   with _ ->
     M4Parser.macro_error macro "int_of_string (%S)" n
 
+(* [shell_code line] removes a trailing shell comment from [line]
+   (a '#' at the beginning of a word, outside of quotes) and the
+   surrounding spaces, to recognize the "if ...; then", "else" and
+   "fi" lines of a shell if. *)
+let shell_code line =
+  let len = String.length line in
+  let rec iter i quote =
+    if i = len then len
+    else
+      let c = line.[i] in
+      match quote with
+      | Some q ->
+          if c = q then iter (i+1) None
+          else if c = '\\' && q = '"' && i+1 < len then iter (i+2) quote
+          else iter (i+1) quote
+      | None ->
+          match c with
+          | '\'' | '"' -> iter (i+1) (Some c)
+          | '\\' when i+1 < len -> iter (i+2) None
+          | '#' when i = 0 || line.[i-1] = ' ' || line.[i-1] = '\t' -> i
+          | _ -> iter (i+1) None
+  in
+  String.trim (String.sub line 0 (iter 0 None))
+
 type keep_files =
     KeepNone
   | KeepCopy
@@ -258,9 +282,12 @@ let load_file ~dirs ~keep_files ~path c filename =
               macros,
               List.rev ( AT_CLEANUP { loc = macro.loc } :: actions )
 
-          | Shell s when EzString.starts_with s ~prefix:"if "
-                      && EzString.ends_with s ~suffix:"then"
+          | Shell s when
+              let s = shell_code s in
+              EzString.starts_with s ~prefix:"if "
+              && EzString.ends_with s ~suffix:"then"
             ->
+              let s = shell_code s in
               let len = String.length s in
               let test = String.sub s 3 (len-3-4) in
               parse_if t steps actions macro.loc test macros
@@ -275,8 +302,8 @@ let load_file ~dirs ~keep_files ~path c filename =
         | [] -> failwith "unterminated if"
         | macro :: macros ->
             match macro.kind with
-            | Shell "else" -> "else", List.rev list, macros
-            | Shell "fi" -> "fi", List.rev list,  macros
+            | Shell s when shell_code s = "else" -> "else", List.rev list, macros
+            | Shell s when shell_code s = "fi" -> "fi", List.rev list,  macros
             | _ -> iter (macro::list) macros
       in
       let (k, then_, macros) = iter [] macros in
@@ -294,8 +321,11 @@ let load_file ~dirs ~keep_files ~path c filename =
           check_stdout = Ignore ;
           check_stderr = Ignore ;
           check_test = t;
-          check_run_if_pass = parse_actions t steps else_ ;
-          check_run_if_fail = parse_actions t steps then_ ;
+          (* the condition is true (exit code 0): run the "then"
+             branch, else the "else" branch (see the runners: an
+             "IF" check never fails, even with an empty "else") *)
+          check_run_if_pass = parse_actions t steps then_ ;
+          check_run_if_fail = parse_actions t steps else_ ;
         }
       in
       iter_actions t steps (action :: actions) macros

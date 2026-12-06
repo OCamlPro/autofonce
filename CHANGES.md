@@ -23,6 +23,13 @@
 * Fix reading of files on Windows (CRLF conversion)
 * Fix build dirs found from `build_dir_candidates` containing `..`, that
   were not normalized, breaking `AT_SUBST([AUTOFONCE])` substitutions
+* Fix shell `if` in tests: the `then` branch was run when the condition
+  was false and the `else` branch when it was true. The condition only
+  selects a branch now (it never fails the test, whatever its exit
+  code), the `if`, `else` and `fi` lines may end with a shell comment,
+  and `autofonce promote` prints the `if` back instead of an `AT_CHECK`
+* Fix shell lines of tests cut at the first `#` (as `tr -d '#'`): m4
+  copies comments to its output, so the whole line is now run
 
 ## 1.0
 

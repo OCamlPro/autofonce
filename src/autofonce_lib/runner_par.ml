@@ -150,7 +150,11 @@ and job_terminated r retcode =
           schedule_job r
       | failures ->
           let failures = String.concat " " failures in
-          if retcode = 99 then
+          if check.check_kind = "IF" then begin
+            (* condition of a shell if: false, run the "else" branch *)
+            r.waiting_actions <- check.check_run_if_fail :: r.waiting_actions;
+            schedule_job r
+          end else if retcode = 99 then
             let check = cer.checker_check in
             let ter = cer.checker_tester in
             let loc = check.check_loc in
