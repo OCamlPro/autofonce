@@ -24,6 +24,10 @@
 * Fix `autofonce init` generating an invalid `autofonce.toml` when it
   contains non-ASCII characters
 * Fix reading of files on Windows (CRLF conversion)
+* Fix the files of a test written on Windows (check scripts,
+  `env_autofonce.sh`, `AT_DATA` files, expected outputs): written
+  without CRLF conversion, so that a POSIX shell can run the scripts
+  and the outputs compare as on Unix
 * Fix build dirs found from `build_dir_candidates` containing `..`, that
   were not normalized, breaking `AT_SUBST([AUTOFONCE])` substitutions
 * Fix shell `if` in tests: the `then` branch was run when the condition
