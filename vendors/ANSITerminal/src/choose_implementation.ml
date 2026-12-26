@@ -25,8 +25,10 @@ let choose_win () =
   copy_file "ANSITerminal_win.ml" "ANSITerminal.ml" ~line_directive:true;
   copy_file "ANSITerminal_win_stubs.c" "ANSITerminal_stubs.c"
 
+(* the OS type of the target (an argument: when cross-compiling, this
+   program runs on the host), or else of the host *)
 let () =
-  match Sys.os_type with
+  match if Array.length Sys.argv > 1 then Sys.argv.(1) else Sys.os_type with
   | "Unix" | "Cygwin" -> choose_unix ()
   | "Win32" -> choose_win()
   | e -> eprintf "Unknown OS type %S.\n" e

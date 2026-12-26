@@ -1,6 +1,9 @@
 
 ## Next
 
+* Cross-compilation to Windows (`dune build -x windows`): the
+  ANSITerminal implementation is chosen for the target OS, and the
+  `version.ml` rules run the host `ocaml`
 * The default number of parallel jobs (`-j`) is now the number of
   processors instead of 16, and can be set with `AUTOFONCE_JOBS`
 * New option `--timeout SECONDS` (`AUTOFONCE_TIMEOUT`) to set the
