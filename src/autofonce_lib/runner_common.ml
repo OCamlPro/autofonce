@@ -344,7 +344,7 @@ let killed_by_timeout cer ~elapsed retcode =
 let exec_action_no_check ter action =
   match action with
   | AT_DATA { file ; content } ->
-      EzFile.write_text_file ( tester_dir ter // file ) content
+      EzFile.write_file ( tester_dir ter // file ) content
   | AF_DATA_COPY { file ; dir ; content_file } ->
       let dst_file = tester_dir ter // file in
       prepare_dst_file dst_file;
@@ -479,7 +479,7 @@ let start_test state t  cg =
   else
     Unix.mkdir test_dir 0o755;
 
-  EzFile.write_text_file ( test_dir // Autofonce_config.Globals.env_autofonce_sh ) @@
+  EzFile.write_file ( test_dir // Autofonce_config.Globals.env_autofonce_sh ) @@
   Printf.sprintf {|#!/bin/sh
 # name of testsuite in 'autofonce.toml'
 AUTOFONCE_TESTSUITE="%s"
@@ -541,7 +541,7 @@ let start_check ter check =
       check.check_command
   in
   let test_dir = tester_dir ter in
-  EzFile.write_text_file ( test_dir // check_sh ) check_content ;
+  EzFile.write_file ( test_dir // check_sh ) check_content ;
   Unix.chmod (test_dir // check_sh ) 0o755 ;
   Unix.chdir test_dir ;
   (* [times] saves the CPU time used by the check, for timeout warnings *)
@@ -686,9 +686,9 @@ let check_failures cer retcode =
         let subst_stdout = read_subst_output ter stdout_file in
         if subst_stdout <> expected then begin
           let stdout_expected_file = stdout_file ^ ".expected" in
-          EzFile.write_text_file stdout_expected_file expected ;
+          EzFile.write_file stdout_expected_file expected ;
           let stdout_subst_file = stdout_file ^ ".subst" in
-          EzFile.write_text_file stdout_subst_file subst_stdout ;
+          EzFile.write_file stdout_subst_file subst_stdout ;
           MISC.command_ "diff -u %s %s > %s.diff"
             stdout_subst_file stdout_expected_file stdout_file;
           [ kind ]
@@ -697,7 +697,7 @@ let check_failures cer retcode =
         let stdout_file = test_dir // file in
         let target_file = test_dir // target in
         let content = EzFile.read_text_file stdout_file in
-        EzFile.write_text_file target_file content;
+        EzFile.write_file target_file content;
         []
     | Diff_with_file expected ->
         let stdout_file = test_dir // file in
@@ -706,7 +706,7 @@ let check_failures cer retcode =
         let expected_content = EzFile.read_text_file expected_file in
         if expected_content <> stdout_content then begin
           let stdout_expected_file = stdout_file ^ ".expected" in
-          EzFile.write_text_file stdout_expected_file expected_content ;
+          EzFile.write_file stdout_expected_file expected_content ;
           MISC.command_ "diff -u %s %s > %s.diff"
             stdout_file stdout_expected_file stdout_file;
           [ kind ]
@@ -722,7 +722,7 @@ let check_failures cer retcode =
     (* stdout/stderr are truncated, no need to compare them. The
        .timeout file prevents promotion of this check. *)
     let check_timeout = test_dir // ( check_prefix ^ ".timeout" ) in
-    EzFile.write_text_file check_timeout
+    EzFile.write_file check_timeout
       ( Printf.sprintf
           "exit code %d, timeout %ds, cpu timeout %ds\n"
           retcode cer.checker_timeout cer.checker_cpu_timeout );
@@ -734,8 +734,8 @@ let check_failures cer retcode =
         if retcode <> expected then begin
           let check_exit = Printf.sprintf "%s.exit" check_prefix in
           let check_exit = test_dir // check_exit in
-          EzFile.write_text_file check_exit (string_of_int retcode);
-          EzFile.write_text_file (check_exit ^ ".expected")
+          EzFile.write_file check_exit (string_of_int retcode);
+          EzFile.write_file (check_exit ^ ".expected")
             (string_of_int expected);
           [ "exitcode" ]
         end else []
